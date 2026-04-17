@@ -1,0 +1,118 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: stock
+// Fields: name, quantity, minQuantity, supplier, category, unit, id
+//
+// Collection: clients
+// Fields: name, fantasyName, cnpj, address, cep, city, phone, email, id
+//
+// Collection: products
+// Fields: name, type, width, height, micra, color, weightPerThousand, extrusion, cutting, materialMix, id
+//
+// Collection: labels
+// Fields: materialId, materialName, weight, unit, supplier, batchNumber, status, createdAt, consumedAt, id
+//
+// Collection: orders
+// Fields: clientId, clientName, items, totalValue, totalWeight, status, date, id
+//
+// Collection: finance
+// Fields: orderNumber, invoiceNumber, description, value, dueDate, status, type, category, proofName, id
+//
+// Collection: production
+// Fields: orderId, client, productId, productName, productType, quantity, finishedQuantity, targetWeight, extrusion, cutting, status, photoUrl, history, createdAt, finishedAt, id
+//
+// Collection: users
+// Fields: name, email, role, uid
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "hadlichyoficial@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return data.email is string && isValidEmail(data.email) &&
+             data.role in ['admin', 'user'];
+    }
+
+    function isValidStock(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.quantity is number && data.category is string;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidUser(request.resource.data) && (isOwner(userId) || isAdmin());
+      allow update: if isAuthenticated() && isValidUser(request.resource.data) && (isAdmin() || (isOwner(userId) && request.resource.data.role == resource.data.role));
+      allow delete: if isAdmin();
+    }
+
+    match /stock/{itemId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /clients/{clientId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /products/{productId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /labels/{labelId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /orders/{orderId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /finance/{financeId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /production/{opId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

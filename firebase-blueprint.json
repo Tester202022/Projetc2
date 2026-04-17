@@ -1,0 +1,162 @@
+{
+  "entities": {
+    "StockItem": {
+      "title": "StockItem",
+      "description": "Item no estoque da fábrica",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "ID numérico do item" },
+        "name": { "type": "string", "description": "Nome do material" },
+        "quantity": { "type": "number", "description": "Quantidade atual" },
+        "minQuantity": { "type": "number", "description": "Quantidade mínima de segurança" },
+        "supplier": { "type": "string", "description": "Fornecedor" },
+        "category": { "type": "string", "description": "Categoria do material" },
+        "unit": { "type": "string", "description": "Unidade de medida (kg, L, etc)" }
+      },
+      "required": ["name", "quantity", "minQuantity", "category"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Cliente da fábrica",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "ID do cliente" },
+        "name": { "type": "string", "description": "Razão Social" },
+        "fantasyName": { "type": "string", "description": "Nome Fantasia" },
+        "cnpj": { "type": "string", "description": "CNPJ" },
+        "address": { "type": "string", "description": "Endereço" },
+        "cep": { "type": "string", "description": "CEP" },
+        "city": { "type": "string", "description": "Cidade" },
+        "phone": { "type": "string", "description": "Telefone" },
+        "email": { "type": "string", "description": "Email" }
+      },
+      "required": ["name", "cnpj", "address", "phone"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Produto fabricado",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Código do produto" },
+        "name": { "type": "string", "description": "Nome do produto" },
+        "type": { "type": "string", "enum": ["Sacola", "Saco", "Envelope", "Bobina"] },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "micra": { "type": "number" },
+        "color": { "type": "string" },
+        "weightPerThousand": { "type": "number" },
+        "extrusion": { "type": "string" },
+        "cutting": { "type": "string" },
+        "materialMix": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "materialId": { "type": "number" },
+              "percentage": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["id", "name", "type"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Pedido de venda",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "clientId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "items": { "type": "array" },
+        "totalValue": { "type": "number" },
+        "totalWeight": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pendente", "Em Produção", "Pronto", "Expedição", "Entregue"] },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientId", "items", "status", "date"]
+    },
+    "Label": {
+      "title": "Label",
+      "description": "Etiqueta de volume/lote",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "materialId": { "type": "number" },
+        "materialName": { "type": "string" },
+        "weight": { "type": "number" },
+        "unit": { "type": "string" },
+        "supplier": { "type": "string" },
+        "batchNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["Disponível", "Consumido"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "consumedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "materialId", "status", "createdAt"]
+    },
+    "FinanceItem": {
+      "title": "FinanceItem",
+      "description": "Lançamento financeiro",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "orderNumber": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "description": { "type": "string" },
+        "value": { "type": "number" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Pago", "Pendente"] },
+        "type": { "type": "string", "enum": ["Receber", "Pagar"] },
+        "category": { "type": "string" },
+        "proofName": { "type": "string" }
+      },
+      "required": ["description", "value", "dueDate", "status", "type"]
+    },
+    "ProductionOP": {
+      "title": "ProductionOP",
+      "description": "Ordem de Produção",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderId": { "type": "number" },
+        "client": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "productType": { "type": "string" },
+        "quantity": { "type": "number" },
+        "finishedQuantity": { "type": "number" },
+        "targetWeight": { "type": "number" },
+        "extrusion": { "type": "string" },
+        "cutting": { "type": "string" },
+        "status": { "type": "string", "enum": ["Extrusão", "Impressão", "Corte/Solda", "Expedição", "Finalizado", "Entregue"] },
+        "photoUrl": { "type": "string" },
+        "history": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "finishedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "status", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Usuário do sistema",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "uid": { "type": "string" }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/stock/{itemId}": { "schema": "StockItem", "description": "Itens de estoque" },
+    "/clients/{clientId}": { "schema": "Client", "description": "Clientes" },
+    "/products/{productId}": { "schema": "Product", "description": "Produtos" },
+    "/labels/{labelId}": { "schema": "Label", "description": "Etiquetas de lote" },
+    "/orders/{orderId}": { "schema": "Order", "description": "Pedidos" },
+    "/finance/{financeId}": { "schema": "FinanceItem", "description": "Financeiro" },
+    "/production/{opId}": { "schema": "ProductionOP", "description": "Ordens de produção" },
+    "/users/{userId}": { "schema": "User", "description": "Usuários e permissões" }
+  }
+}
